@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hey Prajukta, will you be my Valentine?</title>
+  <style>
+    :root{--bg:#ffeef2;--card:#fff;--accent:#ff4d7a;--muted:#6b6b6b}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial}
+    body{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#fff6fb 0%,var(--bg) 100%);padding:24px}
+    .card{background:var(--card);max-width:760px;width:100%;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);padding:36px;text-align:center}
+    h1{margin:0 0 8px;font-size:32px;color:var(--accent);letter-spacing:0.4px}
+    p.lead{margin:0 0 22px;color:var(--muted)}
+
+    .heart{width:140px;height:140px;margin:14px auto 22px;position:relative;transform:scale(1);animation:beat 1s infinite}
+    .heart:before,.heart:after{content:'';position:absolute;left:50%;top:0;width:70px;height:110px;background:var(--accent);border-radius:70px 70px 0 0;transform-origin:50% 100%}
+    .heart:before{transform:translateX(-50%) rotate(-45deg)}
+    .heart:after{transform:translateX(-50%) rotate(45deg)}
+    .heart .center{position:absolute;left:50%;top:30px;width:70px;height:70px;background:var(--accent);transform:translateX(-50%) rotate(45deg);border-radius:14px}
+
+    @keyframes beat{0%{transform:scale(1)}25%{transform:scale(1.08)}40%{transform:scale(0.98)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+    .btn{display:inline-block;padding:12px 20px;border-radius:999px;border:0;background:var(--accent);color:#fff;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(255,77,122,0.2);transition:transform .12s ease}
+    .btn:active{transform:scale(.98)}
+
+    .secret{margin-top:20px}
+    .options{display:flex;gap:12px;justify-content:center;margin-top:18px}
+    .option{padding:10px 16px;border-radius:10px;border:2px solid #f6c7d2;background:transparent;color:var(--accent);cursor:pointer;font-weight:700;min-width:120px}
+
+    /* playful "no" button avoidance */
+    .option.no{position:relative}
+
+    .message{margin-top:18px;color:var(--muted)}
+
+    /* floating hearts container */
+    .hearts{position:fixed;left:0;right:0;bottom:0;top:0;pointer-events:none;overflow:hidden}
+    .floating{position:absolute;width:14px;height:14px;background:var(--accent);opacity:.9;border-radius:50%;transform:translateY(0);animation:floatUp linear infinite}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Hey Prajukta, will you be my Valentine?</h1>
+    <p class="lead">A little page made with ❤ just for you. Click below.</p>
+
+    <div class="heart" aria-hidden>
+      <div class="center"></div>
+    </div>
+
+    <button id="openBtn" class="btn">Open</button>
+
+    <div id="secret" class="secret hidden">
+      <p class="message">You brighten my days and make my life so much sweeter. Hey Prajukta, will you be my Valentine?</p>
+      <div class="options">
+        <button id="yesBtn" class="option">Yes 💖</button>
+        <button id="noBtn" class="option no">Maybe…</button>
+      </div>
+      <p id="result" class="message"></p>
+    </div>
+  </div>
+
+  <div class="hearts" id="hearts"></div>
+
+  <script>
+    const openBtn = document.getElementById('openBtn');
+    const secret = document.getElementById('secret');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const result = document.getElementById('result');
+    const hearts = document.getElementById('hearts');
+
+    openBtn.addEventListener('click', () => {
+      secret.classList.remove('hidden');
+      openBtn.disabled = true;
+      openBtn.style.transform = 'scale(.98)';
+      openBtn.innerText = '❤️';
+      startHearts();
+    });
+
+    yesBtn.addEventListener('click', () => {
+      // go to the dedicated page that shows the image and full message
+      window.location.href = 'prajukta.html';
+    });
+
+    // playful avoidance: the no button moves to a random position when hovered
+    noBtn.addEventListener('mouseenter', () => {
+      const container = noBtn.parentElement.getBoundingClientRect();
+      const x = Math.random() * (container.width - noBtn.offsetWidth);
+      const y = (Math.random() - 0.5) * 20; // small vertical jiggle
+      noBtn.style.transform = `translate(${x - (noBtn.offsetLeft)}px, ${y}px)`;
+    });
+
+    function startHearts(){
+      // create some floating hearts
+      for(let i=0;i<18;i++){ createFloating(i); }
+    }
+
+    function createFloating(i){
+      const el = document.createElement('div');
+      el.className = 'floating';
+      const size = 8 + Math.random()*22;
+      el.style.width = `${size}px`;
+      el.style.height = `${size}px`;
+      el.style.left = `${Math.random()*100}%`;
+      el.style.bottom = `-${Math.random()*20 + 10}px`;
+      el.style.background = `linear-gradient(180deg, rgba(255,77,122,.95), rgba(255,150,180,.9))`;
+      const dur = 5 + Math.random()*6;
+      el.style.animationDuration = dur + 's';
+      el.style.opacity = (0.6 + Math.random()*0.4).toFixed(2);
+      el.style.borderRadius = '50%';
+      hearts.appendChild(el);
+      // remove after animation
+      setTimeout(()=> el.remove(), (dur+0.5)*1000);
+      // repeat periodically
+      setTimeout(()=> createFloating(i), (dur + 1 + Math.random()*6)*1000);
+    }
+
+    function celebrate(){
+      // quick extra hearts and confetti-like effect
+      for(let i=0;i<40;i++){
+        const c = document.createElement('div');
+        c.className = 'floating';
+        const s = 6 + Math.random()*12; c.style.width = s+'px'; c.style.height = s+'px';
+        c.style.left = (40 + Math.random()*20) + '%';
+        c.style.bottom = '20%';
+        c.style.background = `hsl(${Math.random()*40 + 330}, 90%, 65%)`;
+        c.style.opacity = 1; c.style.animationDuration = (2 + Math.random()*3) + 's';
+        hearts.appendChild(c);
+        setTimeout(()=> c.remove(), 6000);
+      }
+    }
+  </script>
+</body>
+</html>
